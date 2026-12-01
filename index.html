@@ -171,12 +171,21 @@
 
 
 
-    /* Floating selection highlight popover */
+    /* Floating selection popover: above selection on desktop, bottom thumb-dock on mobile/touch */
     #hlPopover {
       position: fixed;
       z-index: 60;
       transform: translate(-50%, -100%);
       transition: opacity 0.12s ease, transform 0.12s ease;
+      touch-action: manipulation;
+    }
+    #hlPopover.is-mobile-dock {
+      left: 50% !important;
+      top: auto !important;
+      bottom: max(14px, env(safe-area-inset-bottom, 14px)) !important;
+      transform: translateX(-50%) !important;
+      width: calc(100vw - 24px);
+      max-width: 420px;
     }
 
     /* Active nav state */
@@ -377,35 +386,45 @@
     </main>
   </div>
 
-  <!-- Floating Selection Popover: Scope Toggle + Highlight OR Inline Note -->
-  <div id="hlPopover" class="hidden bg-[#1C232B] text-white rounded-xl shadow-lg px-2.5 py-2 flex flex-col gap-1.5 border border-white/10">
-    <div class="flex items-center gap-1.5">
-      <span class="text-[11px] text-white/75 pr-0.5 font-thai">ไฮไลท์</span>
-      <button type="button" data-hl-color="yellow" title="ไฮไลท์สีเหลือง"
-        class="w-5 h-5 rounded-full bg-[#FEF08A] border border-black/15 hover:scale-110 transition"></button>
-      <button type="button" data-hl-color="green" title="ไฮไลท์สีเขียว"
-        class="w-5 h-5 rounded-full bg-[#BBF7D0] border border-black/15 hover:scale-110 transition"></button>
-      <button type="button" data-hl-color="blue" title="ไฮไลท์สีฟ้า"
-        class="w-5 h-5 rounded-full bg-[#BAE6FD] border border-black/15 hover:scale-110 transition"></button>
-      <button type="button" data-hl-color="pink" title="ไฮไลท์สีชมพู"
-        class="w-5 h-5 rounded-full bg-[#FECDD3] border border-black/15 hover:scale-110 transition"></button>
-      <div class="w-px h-4 bg-white/20 mx-1"></div>
-      <button id="btnAddInlineNote" type="button" title="จดโน้ตผูกกับข้อความที่เลือก (ขีดเส้นใต้สีแดง)"
-        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-medium text-white hover:bg-white/15 transition font-thai">
-        <i data-lucide="pen-line" class="w-3.5 h-3.5 text-[#FCA5A5]"></i>
-        <span>จดโน้ต</span>
-      </button>
-      <button id="btnAddSectionLink" type="button" title="เชื่อมลิงก์ไปยังมาตราอื่น (ตัวอักษรสีฟ้า)"
-        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-medium text-white hover:bg-white/15 transition font-thai">
-        <i data-lucide="link-2" class="w-3.5 h-3.5 text-[#7DD3FC]"></i>
-        <span>ลิงก์มาตรา</span>
+  <!-- Floating Selection Popover: Scope Toggle + Highlight OR Inline Note OR Section Link -->
+  <div id="hlPopover" class="hidden bg-[#1C232B] text-white rounded-2xl shadow-xl px-3 py-2.5 flex flex-col gap-2 border border-white/15">
+    <div id="hlMobileQuoteRow" class="hidden items-center justify-between gap-2 pb-1.5 border-b border-white/10">
+      <span id="hlMobileQuoteText" class="text-[11px] text-white/80 truncate font-thai"></span>
+      <button id="btnCloseHlPopover" type="button" aria-label="ปิดแถบเครื่องมือ"
+        class="w-6 h-6 rounded-md text-white/70 hover:text-white hover:bg-white/15 flex items-center justify-center shrink-0">
+        <i data-lucide="x" class="w-3.5 h-3.5"></i>
       </button>
     </div>
-    <div class="flex items-center justify-between gap-1 pt-1 border-t border-white/10 text-[10.5px] font-thai">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] text-white/75 font-thai">ไฮไลท์</span>
+        <button type="button" data-hl-color="yellow" title="ไฮไลท์สีเหลือง"
+          class="w-6 h-6 sm:w-5 sm:h-5 rounded-full bg-[#FEF08A] border border-black/15 hover:scale-110 transition"></button>
+        <button type="button" data-hl-color="green" title="ไฮไลท์สีเขียว"
+          class="w-6 h-6 sm:w-5 sm:h-5 rounded-full bg-[#BBF7D0] border border-black/15 hover:scale-110 transition"></button>
+        <button type="button" data-hl-color="blue" title="ไฮไลท์สีฟ้า"
+          class="w-6 h-6 sm:w-5 sm:h-5 rounded-full bg-[#BAE6FD] border border-black/15 hover:scale-110 transition"></button>
+        <button type="button" data-hl-color="pink" title="ไฮไลท์สีชมพู"
+          class="w-6 h-6 sm:w-5 sm:h-5 rounded-full bg-[#FECDD3] border border-black/15 hover:scale-110 transition"></button>
+      </div>
+      <div class="flex items-center gap-1">
+        <button id="btnAddInlineNote" type="button" title="จดโน้ตผูกกับข้อความที่เลือก (ขีดเส้นใต้สีแดง)"
+          class="inline-flex items-center gap-1 px-2.5 py-1 sm:py-0.5 rounded-lg text-[11.5px] sm:text-[11px] font-medium text-white bg-white/10 sm:bg-transparent hover:bg-white/20 transition font-thai">
+          <i data-lucide="pen-line" class="w-3.5 h-3.5 text-[#FCA5A5]"></i>
+          <span>จดโน้ต</span>
+        </button>
+        <button id="btnAddSectionLink" type="button" title="เชื่อมลิงก์ไปยังมาตราอื่น (ตัวอักษรสีฟ้า)"
+          class="inline-flex items-center gap-1 px-2.5 py-1 sm:py-0.5 rounded-lg text-[11.5px] sm:text-[11px] font-medium text-white bg-white/10 sm:bg-transparent hover:bg-white/20 transition font-thai">
+          <i data-lucide="link-2" class="w-3.5 h-3.5 text-[#7DD3FC]"></i>
+          <span>ลิงก์มาตรา</span>
+        </button>
+      </div>
+    </div>
+    <div class="flex items-center justify-between gap-1 pt-1.5 border-t border-white/10 text-[11px] sm:text-[10.5px] font-thai">
       <span class="text-white/60">ขอบเขต:</span>
       <div class="flex items-center bg-white/10 p-0.5 rounded-md">
-        <button type="button" data-sel-scope="single" class="sel-scope-btn px-2 py-0.5 rounded text-[10.5px] font-medium transition">เฉพาะจุดนี้</button>
-        <button type="button" data-sel-scope="all" class="sel-scope-btn px-2 py-0.5 rounded text-[10.5px] font-medium transition">ทุกคำในมาตรา</button>
+        <button type="button" data-sel-scope="single" class="sel-scope-btn px-2.5 py-1 sm:py-0.5 rounded text-[11px] sm:text-[10.5px] font-medium transition">เฉพาะจุดนี้</button>
+        <button type="button" data-sel-scope="all" class="sel-scope-btn px-2.5 py-1 sm:py-0.5 rounded text-[11px] sm:text-[10.5px] font-medium transition">ทุกคำในมาตรา</button>
       </div>
     </div>
   </div>
@@ -1354,8 +1373,16 @@
         occIndex = 0;
       }
 
-      // Default to 'single' (exact phrase at this spot) on every new selection
-      uiState.selectionScope = 'single';
+      const isSameSelection = uiState.pendingSelection &&
+        uiState.pendingSelection.sectionId === proseEl.dataset.secId &&
+        uiState.pendingSelection.lang === proseEl.dataset.lang &&
+        uiState.pendingSelection.paraIndex === paraIndex &&
+        uiState.pendingSelection.occIndex === occIndex &&
+        uiState.pendingSelection.text === selectedText;
+
+      if (!isSameSelection) {
+        uiState.selectionScope = 'single';
+      }
       updateSelectionScopeUI();
 
       uiState.pendingSelection = {
@@ -1367,10 +1394,24 @@
       };
 
       const pop = document.getElementById('hlPopover');
-      const left = Math.min(Math.max(rect.left + rect.width / 2, 130), window.innerWidth - 130);
-      const top = Math.max(rect.top - 10, 86);
-      pop.style.left = `${left}px`;
-      pop.style.top = `${top}px`;
+      const isMobileOrTouch = window.innerWidth < 768 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      const mobileQuoteRow = document.getElementById('hlMobileQuoteRow');
+      if (isMobileOrTouch) {
+        pop.classList.add('is-mobile-dock');
+        pop.style.left = '';
+        pop.style.top = '';
+        document.getElementById('hlMobileQuoteText').textContent = `เลือก: “${selectedText}”`;
+        mobileQuoteRow.classList.remove('hidden');
+        mobileQuoteRow.classList.add('flex');
+      } else {
+        pop.classList.remove('is-mobile-dock');
+        mobileQuoteRow.classList.add('hidden');
+        mobileQuoteRow.classList.remove('flex');
+        const left = Math.min(Math.max(rect.left + rect.width / 2, 175), window.innerWidth - 175);
+        const top = Math.max(rect.top - 10, 96);
+        pop.style.left = `${left}px`;
+        pop.style.top = `${top}px`;
+      }
       pop.classList.remove('hidden');
     }
 
@@ -1996,16 +2037,64 @@
         renderQuickFilters();
       });
 
-      // Selection highlight listeners
+      // Selection listeners (Desktop mouseup + Mobile iOS/Android selectionchange & touchend)
+      let selChangeTimer = null;
+      let isInteractingWithPopover = false;
+
+      function scheduleSelectionCheck(delay = 20) {
+        clearTimeout(selChangeTimer);
+        selChangeTimer = setTimeout(() => {
+          if (isInteractingWithPopover) return;
+          handleTextSelection();
+        }, delay);
+      }
+
       document.addEventListener('mouseup', (e) => {
         if (e.target && e.target.closest && e.target.closest('#hlPopover')) return;
-        setTimeout(handleTextSelection, 10);
+        scheduleSelectionCheck(15);
       });
+      document.addEventListener('touchend', (e) => {
+        if (e.target && e.target.closest && e.target.closest('#hlPopover')) return;
+        scheduleSelectionCheck(140);
+      }, { passive: true });
+      document.addEventListener('selectionchange', () => {
+        if (isInteractingWithPopover) return;
+        const sel = window.getSelection();
+        if (sel && !sel.isCollapsed && sel.toString().trim().length >= 2) {
+          scheduleSelectionCheck(160);
+        } else if (!document.getElementById('hlPopover').classList.contains('is-mobile-dock')) {
+          clearTimeout(selChangeTimer);
+          hideHighlightPopover();
+        }
+      });
+
+      const hlPopEl = document.getElementById('hlPopover');
+      hlPopEl.addEventListener('mousedown', (e) => {
+        isInteractingWithPopover = true;
+        e.preventDefault(); // Keep selection intact on desktop
+      });
+      hlPopEl.addEventListener('touchstart', () => {
+        isInteractingWithPopover = true;
+      }, { passive: true });
+      hlPopEl.addEventListener('touchend', () => {
+        setTimeout(() => { isInteractingWithPopover = false; }, 120);
+      }, { passive: true });
+      hlPopEl.addEventListener('mouseup', () => {
+        setTimeout(() => { isInteractingWithPopover = false; }, 80);
+      });
+
       document.addEventListener('mousedown', (e) => {
         if (!e.target.closest('#hlPopover')) hideHighlightPopover();
       });
-      document.getElementById('hlPopover').addEventListener('mousedown', (e) => {
-        e.preventDefault(); // Keep selection intact before click
+      document.addEventListener('touchstart', (e) => {
+        if (!e.target.closest('#hlPopover') && !e.target.closest('.selectable-prose')) {
+          hideHighlightPopover();
+        }
+      }, { passive: true });
+
+      document.getElementById('btnCloseHlPopover').addEventListener('click', () => {
+        if (window.getSelection) window.getSelection().removeAllRanges();
+        hideHighlightPopover();
       });
       document.getElementById('hlPopover').addEventListener('click', (e) => {
         const scopeBtn = e.target.closest('[data-sel-scope]');
